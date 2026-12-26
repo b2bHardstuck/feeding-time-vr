@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feeding Time</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#050605;color:#cfd6c4;font:15px/1.5 ui-monospace,monospace}
+#ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;background:#030504e6;padding:20px}
+h1{margin:0;font-size:44px;letter-spacing:.18em;color:#b9c97a;text-shadow:0 0 24px #6a7f2a}
+button{font:inherit;padding:12px 30px;border:1px solid #b9c97a;background:#1a2110;color:#e4efbf;cursor:pointer}
+button:disabled{opacity:.4}
+small{opacity:.6;max-width:640px}
+</style>
+<div id="ui">
+  <h1>FEEDING TIME</h1>
+  <div>Night shift, Cistern 9. Something under the water is hungry.</div>
+  <div id="load">Loading…</div>
+  <button id="vr" disabled>Enter VR</button>
+  <button id="flat" disabled>Play on screen</button>
+  <small>VR: grip or trigger grabs (point at far things), left stick moves, right stick turns.<br>Screen: drag to look, WASD to move, click to grab, drop and open.</small>
+  <small>Models and textures: Poly Haven (CC0). Sounds: Google Sound Library. Voice: Piper TTS. Creature and fridge made in Blender.</small>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script type="module" src="game.js"></script>
