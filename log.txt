@@ -1,3 +1,4 @@
 22:50 Picked matching free assets (Poly Haven CC0 food, desk, TV, basket, pipes, textures; Google sound library)
 22:50 Made the creature's voice lines and built the creature + fridge in Blender
 22:51 Now writing the game code
+22:58 Game code written: sewer, water, creature, fridge, basket, screen, jumpscare. Testing next
