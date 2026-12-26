@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -108,6 +109,17 @@ function play(name, { at, vol = 1, loop = false, rate = 1, dur } = {}) {
   return a;
 }
 
+// collapse a group into one mesh per material: draw calls decide Quest frame rate
+function merge(group, keep = []) {
+  group.updateWorldMatrix(true, true);
+  const inv = group.matrixWorld.clone().invert(), by = new Map(), gone = [];
+  const walk = o => { if (keep.includes(o)) return; if (o.isMesh) { const g = o.geometry.clone().applyMatrix4(inv.clone().multiply(o.matrixWorld)); if (!by.has(o.material)) by.set(o.material, []); by.get(o.material).push(g); gone.push(o); } o.children.forEach(walk); };
+  group.children.forEach(walk);
+  gone.forEach(o => o.removeFromParent());
+  for (const [mat, list] of by) { const m = new THREE.Mesh(mergeGeometries(list), mat); m.castShadow = m.receiveShadow = true; group.add(m); }
+  return group;
+}
+
 // ---------- environment ----------
 const world = new THREE.Group(); scene.add(world);
 const brick = pbr('mossy_brick', [8, 5], { color: 0xc4ccba, side: THREE.BackSide, metalness: 0 });
@@ -193,7 +205,7 @@ const drips = points(40, [-2.8, 2.8, 0, 3.2, -10, -1], .018, 0xaec8b8, .8);
 const beast = new THREE.Group(); scene.add(beast);
 const head = new THREE.Group(); beast.add(head);
 const neck = []; let jaw; const humps = [], flippers = [], eyes = [];
-const eyeLight = new THREE.PointLight(0xffa030, 1.4, 2.2, 2); head.add(eyeLight); eyeLight.position.set(0, .25, .55);
+const eyeLight = new THREE.PointLight(0xffa030, .7, 2.2, 2); head.add(eyeLight); eyeLight.position.set(0, .1, 1.05);
 const headPos = V(0, -2, -3.4), headTarget = V(0, -2, -3.4), lookTarget = V(0, 1.5, 0);
 let jawOpen = .1, talking = 0;
 
@@ -230,18 +242,19 @@ function skins() {
     shell, metal: pbr('rusty_metal_02', 1, { color: 0x9a9590, side: THREE.DoubleSide }),
     tooth: std({ color: 0x9c8b58, roughness: .38, normalMap: grime }),
     gum: std({ color: 0x3a0b08, roughness: .22, normalMap: grime, side: THREE.DoubleSide }),
-    eye: std({ color: 0xd8d4bd, roughness: .04, emissive: 0x6a5a20 }),
-    pupil: std({ color: 0x000000, emissive: 0xff2a10, emissiveIntensity: 7 }),
+    eye: std({ color: 0x8d8866, roughness: .04, emissive: 0x141004 }),
+    pupil: std({ color: 0x000000, emissive: 0xff1400, emissiveIntensity: 1.8 }),
     wire: std({ color: 0x14100e, roughness: .4 }),
   };
 }
 async function loadBeast() {
-  const m = await gltf('models/creature.glb?v=5'), skin = skins();
+  const m = await gltf('models/creature.glb?v=6'), skin = skins();
   m.traverse(o => { if (o.isMesh) { o.material = skin[o.material.name.split('.')[0]] || skin.metal; o.castShadow = o.receiveShadow = true; } });
   const get = n => m.getObjectByName(n) || new THREE.Group();
   const h = get('head'); h.position.set(0, 0, 0); h.scale.setScalar(1.25); head.add(h);
   jaw = h.getObjectByName('jaw') || new THREE.Group();
-  const n0 = get('neck0'), n1 = get('neck1');
+  merge(jaw); merge(h, [jaw]);
+  const n0 = merge(get('neck0')), n1 = merge(get('neck1')); merge(get('hump')); merge(get('flipper'));
   for (let i = 0; i < 15; i++) { const s = (i % 4 === 2 ? n1 : n0).clone(); s.position.set(0, 0, 0); beast.add(s); neck.push(s); }
   for (const [x, z, s, r] of [[1.5, -5.6, 1, .5], [-1.7, -7.2, .8, -.4], [.4, -5.2, .65, 0]]) {
     const u = get('hump').clone(); u.position.set(x, -.35, z); u.scale.setScalar(s); u.rotation.y = r; u.userData.y = -.3; beast.add(u); humps.push(u);
@@ -275,7 +288,7 @@ function poseBeast(t, dt, speed) {
   humps.forEach((u, i) => u.position.y = u.userData.y + Math.sin(t * .8 + i * 2) * .06 - (1 - rise) * .9);
   flippers.forEach((f, i) => { f.position.y = -.2 + Math.sin(t * 1.4 + i * 3) * .1 - (1 - rise) * .7; f.rotation.z = Math.sin(t * 1.4 + i * 3) * .25; });
   waterU.uC.value.set(0, 0, -4.2);
-  eyeLight.intensity = 1.2 + Math.sin(t * 17) * .15 + (Math.random() < .02 ? -1 : 0);
+  eyeLight.intensity = .7 + Math.sin(t * 17) * .15 + (Math.random() < .02 ? -1 : 0);
 }
 const say = (k, secs = 4) => { play('v_' + k, { at: head, vol: 3 }); talking = secs; };
 
@@ -312,7 +325,7 @@ async function loadFridge() {
   const skin = { paint, liner: std({ color: 0xb9bfae, roughness: .45 }), chrome: std({ color: 0xb8bcb4, roughness: .25, metalness: 1 }), glow: std({ color: 0, emissive: 0xdfffee, emissiveIntensity: 3 }) };
   m.traverse(o => { if (o.isMesh) { o.material = skin[o.material.name.split('.')[0]] || paint; o.castShadow = o.receiveShadow = true; } });
   fridge = m.getObjectByName('fridge') || m; fridge.position.set(0, 0, 1.3); fridge.rotation.y = Math.PI; world.add(fridge);
-  door = fridge.getObjectByName('door') || new THREE.Group(); door.traverse(o => o.userData.door = true); interact.push(door);
+  door = fridge.getObjectByName('door') || new THREE.Group(); merge(fridge, [door]); merge(door); door.traverse(o => o.userData.door = true); interact.push(door);
   fridgeLight = new THREE.PointLight(0xdfffee, 0, 2.2, 1.6); fridgeLight.position.set(0, 1.55, .05); fridge.add(fridgeLight);
 }
 async function loadFoods() {
@@ -490,7 +503,7 @@ function click(nx, ny) {
   const o = caster.ray.origin.clone(), d = caster.ray.direction.clone();
   if (!held[2]) return press(2, o, d);
   const h = held[2];
-  if (h === basket) { if (d.z < -.6 && d.y < .1 && S.got.length === S.want.length && S.state === 'order') return; return drop(2); }
+  if (h === basket) return drop(2);
   caster.far = 3; if (caster.intersectObject(basket, true).length) { held[2] = null; scene.attach(h); addToBasket(h); } else drop(2);
 }
 
@@ -551,7 +564,7 @@ function update(dt, t) {
       if (S.t > 7) { S.spoke = false; newOrder(); S.t = 0; } break;
     case 'order': headTarget.set(Math.sin(t * .23) * .5, 1.8 + Math.sin(t * .41) * .15, -2.45);
       S.idle += dt; if (S.idle > 28) { S.idle = 0; say('wait', 4); }
-      if (held.includes(basket) && S.got.length === S.want.length && basket.getWorldPosition(worldPos).z < -.7) { const i = held.indexOf(basket); dump(); setTimeout(() => { if (held[i] === basket) drop(i); }, 500); }
+      if (held.includes(basket) && S.got.length === S.want.length && basket.getWorldPosition(worldPos).z < -.6) { const i = held.indexOf(basket); dump(); setTimeout(() => { if (held[i] === basket) drop(i); }, 500); }
       break;
     case 'dump': headTarget.set(0, S.t < 1.2 ? 1.4 : -.1, -2.1); lookTarget.set(0, -.2, -1.6); speed = 3; jawOpen = .85; waterU.uA.value = .4;
       if (S.t > 1.6 && !S.ate) { S.ate = true; play('chew', { at: head, vol: 3, dur: 2.5 }); play('bone', { at: head, vol: 2, dur: 2 }); }
@@ -632,6 +645,6 @@ async function boot() {
     await renderer.xr.setSession(session); begin();
     session.addEventListener('end', () => { camera.position.set(0, 1.6, 0); rig.position.set(0, 0, 0); rig.rotation.set(0, 0, 0); $('ui').style.display = ''; });
   };
-  window.game = { S, THREE, scene, camera, renderer, interact, basket, press, drop, click, addToBasket, jumpscare, begin, setView: (y, p) => { yaw = y; pitch = p; }, step: (n, dt = .05) => { for (let i = 0; i < n; i++) { time += dt; update(dt, time); } renderer.render(scene, camera); }, openFridge: () => doorOpen = 1 };
+  window.game = { merge, S, THREE, scene, camera, renderer, interact, basket, press, drop, click, addToBasket, jumpscare, begin, setView: (y, p) => { yaw = y; pitch = p; }, step: (n, dt = .05) => { for (let i = 0; i < n; i++) { time += dt; update(dt, time); } renderer.render(scene, camera); }, openFridge: () => doorOpen = 1 };
 }
 boot();
