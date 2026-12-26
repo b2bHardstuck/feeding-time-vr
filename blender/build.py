@@ -67,16 +67,16 @@ def export(path):
 reset()
 head=empty('head')
 up=lambda p:p.z>-.035
-obj('skull_shell',ell((0,-.12,0),(.3,.55,.25),64,40,keep=up,holes=.42,thick=.018,dent=.09),'shell',head)
-obj('brow',ell((0,.05,.07),(.33,.3,.23),48,32,keep=up,holes=.34,thick=.016,dent=.07,seed=9),'shell',head)
+obj('skull_shell',ell((0,-.12,0),(.3,.55,.25),64,40,keep=up,holes=.27,thick=.018,dent=.09),'shell',head)
+obj('brow',ell((0,.05,.07),(.33,.3,.23),48,32,keep=up,holes=.24,thick=.016,dent=.07,seed=9),'shell',head)
 obj('endo_skull',ell((0,-.1,0),(.25,.49,.2),32,20,keep=up,dent=.05),'metal',head)
 obj('palate',ell((0,-.12,-.03),(.26,.5,.05),32,16),'gum',head)
 for s in(-1,1):
-    e=Vector((s*.17,-.33,.225))
-    obj('socket',torus(e+Vector((0,-.035,0)),.092,.022,'Y'),'metal',head)
-    obj('eyeball%d'%(s+1),ell(e,(.078,.078,.078),24,16),'eye',head)
-    obj('pupil%d'%(s+1),ell(e+Vector((0,-.075,0)),(.022,.008,.022),16,10),'pupil',head)
-    obj('lid',ell(e,(.092,.092,.092),24,16,keep=lambda p:p.z>.03+p.y*.5,thick=.008),'shell',head)
+    e=Vector((s*.18,-.4,.25))
+    obj('socket',torus(e+Vector((0,-.03,0)),.1,.017,'Y'),'metal',head)
+    obj('eyeball%d'%(s+1),ell(e,(.092,.092,.092),32,20),'eye',head)
+    obj('pupil%d'%(s+1),ell(e+Vector((0,-.09,0)),(.034,.012,.034),16,10),'pupil',head)
+    obj('lid',ell(e,(.11,.11,.11),32,20,keep=lambda p:p.z>.045+p.y*.45,thick=.008),'shell',head)
     obj('nostril',torus((s*.07,-.63,.075),.028,.012,'Y',16),'metal',head)
     obj('fin',tube(bez((s*.27,.08,.1),(s*.5,.22,.22),(s*.55,.4,.12)),.028,6,.004),'metal',head)
     for k in range(3):
@@ -89,11 +89,11 @@ def teeth(parent,rx,ry,cy,z,sign,n,name):
         t=math.pi*(1.04+.92*i/(n-1));x=rx*math.cos(t);y=cy+ry*math.sin(t)
         L=random.uniform(.05,.11)*(1.25 if i%5==2 else 1)
         b=Vector((x*.95,y,z));tip=b+Vector((random.uniform(-.012,.012),random.uniform(-.015,.01),sign*L))
-        obj(name,tube(bez(b,b.lerp(tip,.5)+Vector((x*.06,0,0)),tip,5),random.uniform(.018,.026),7,.002),'tooth',parent)
+        obj(name,tube(bez(b,b.lerp(tip,.5)+Vector((x*.06,0,0)),tip,5),random.uniform(.02,.03),10,.001),'tooth',parent)
 teeth(head,.28,.52,-.12,-.025,-1,25,'tooth_u')
 jaw=empty('jaw',(0,.1,-.06));jaw.parent=head
 dn=lambda p:p.z<.0
-obj('jaw_shell',ell((0,-.2,-.02),(.27,.48,.17),56,32,keep=dn,holes=.38,thick=.016,dent=.08,seed=5),'shell',jaw)
+obj('jaw_shell',ell((0,-.2,-.02),(.27,.48,.17),56,32,keep=dn,holes=.26,thick=.016,dent=.08,seed=5),'shell',jaw)
 obj('jaw_endo',ell((0,-.19,-.02),(.23,.44,.13),32,20,keep=dn),'metal',jaw)
 obj('tongue_bed',ell((0,-.2,-.035),(.23,.43,.03),32,16),'gum',jaw)
 obj('tongue',tube(bez((0,.0,-.04),(0,-.25,.03),(0,-.47,-.02)),.06,12,.02),'gum',jaw)

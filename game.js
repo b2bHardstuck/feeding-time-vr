@@ -197,38 +197,50 @@ const eyeLight = new THREE.PointLight(0xffa030, 1.4, 2.2, 2); head.add(eyeLight)
 const headPos = V(0, -2, -3.4), headTarget = V(0, -2, -3.4), lookTarget = V(0, 1.5, 0);
 let jawOpen = .1, talking = 0;
 
-function crackTexture(img) {
+function crackTexture(img, rustImg) {
   const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d');
   g.drawImage(img, 0, 0, 1024, 1024);
-  g.globalCompositeOperation = 'multiply'; g.fillStyle = '#6fa08a'; g.fillRect(0, 0, 1024, 1024);
-  g.strokeStyle = '#0b0a07'; g.lineCap = 'round';
-  for (let i = 0; i < 46; i++) {
-    let x = rnd(0, 1024), y = rnd(0, 1024), a = rnd(0, 7), w = rnd(2, 6);
-    for (let k = 0; k < 14; k++) { g.lineWidth = w *= .9; g.beginPath(); g.moveTo(x, y); a += rnd(-.8, .8); x += Math.cos(a) * 16; y += Math.sin(a) * 16; g.lineTo(x, y); g.stroke(); }
+  g.globalCompositeOperation = 'multiply'; g.fillStyle = '#7f9c90'; g.fillRect(0, 0, 1024, 1024);
+  g.globalCompositeOperation = 'source-over';
+  const rust = g.createPattern(rustImg, 'repeat');
+  for (let i = 0; i < 70; i++) { // flaked paint
+    const x = rnd(0, 1024), y = rnd(0, 1024), r = rnd(10, 60); g.beginPath();
+    for (let k = 0; k < 14; k++) { const q = r * rnd(.4, 1.2), t = k / 14 * 6.283; g.lineTo(x + Math.cos(t) * q, y + Math.sin(t) * q); }
+    g.closePath(); g.fillStyle = rust; g.fill(); g.lineWidth = 3; g.strokeStyle = '#15120c'; g.stroke();
+  }
+  for (let i = 0; i < 90; i++) { // grime
+    const x = rnd(0, 1024), y = rnd(0, 1024), r = rnd(20, 110), q = g.createRadialGradient(x, y, 0, x, y, r);
+    q.addColorStop(0, '#0c0b06bb'); q.addColorStop(1, '#0c0b0600'); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  g.strokeStyle = '#050403'; g.lineCap = 'round';
+  for (let i = 0; i < 110; i++) {
+    let x = rnd(0, 1024), y = rnd(0, 1024), a = rnd(0, 7), w = rnd(3, 9);
+    for (let k = 0; k < 16; k++) { g.lineWidth = w *= .9; g.beginPath(); g.moveTo(x, y); a += rnd(-.8, .8); x += Math.cos(a) * 18; y += Math.sin(a) * 18; g.lineTo(x, y); g.stroke(); }
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.flipY = false; t.anisotropy = 8; return t;
 }
 function skins() {
-  const shell = pbr('green_metal_rust', 1, { side: THREE.DoubleSide, roughness: .7 });
-  new THREE.ImageLoader().setCrossOrigin('anonymous').load(`${PH}Textures/jpg/1k/green_metal_rust/green_metal_rust_diff_1k.jpg`, img => { shell.map = crackTexture(img); shell.needsUpdate = true; });
+  const shell = pbr('green_metal_rust', 1, { side: THREE.DoubleSide, roughness: 1, metalness: .35 });
+  const imgs = new THREE.ImageLoader(manager).setCrossOrigin('anonymous');
+  Promise.all(['green_metal_rust', 'rusty_metal_02'].map(id => imgs.loadAsync(`${PH}Textures/jpg/1k/${id}/${id}_diff_1k.jpg`))).then(([a, b]) => { shell.map = crackTexture(a, b); shell.needsUpdate = true; }).catch(() => {});
   const grime = texLoader.load(`${PH}Textures/jpg/1k/concrete_floor_damaged_01/concrete_floor_damaged_01_nor_gl_1k.jpg`);
   grime.wrapS = grime.wrapT = THREE.RepeatWrapping;
   const std = o => new THREE.MeshStandardMaterial(o);
   return {
     shell, metal: pbr('rusty_metal_02', 1, { color: 0x9a9590, side: THREE.DoubleSide }),
-    tooth: std({ color: 0xcdbf92, roughness: .32, normalMap: grime }),
+    tooth: std({ color: 0x9c8b58, roughness: .38, normalMap: grime }),
     gum: std({ color: 0x3a0b08, roughness: .22, normalMap: grime, side: THREE.DoubleSide }),
-    eye: std({ color: 0xd8d4bd, roughness: .04, emissive: 0x332a14 }),
-    pupil: std({ color: 0x000000, emissive: 0xffa020, emissiveIntensity: 5 }),
+    eye: std({ color: 0xd8d4bd, roughness: .04, emissive: 0x6a5a20 }),
+    pupil: std({ color: 0x000000, emissive: 0xff2a10, emissiveIntensity: 7 }),
     wire: std({ color: 0x14100e, roughness: .4 }),
   };
 }
 async function loadBeast() {
-  const m = await gltf('models/creature.glb?v=4'), skin = skins();
+  const m = await gltf('models/creature.glb?v=5'), skin = skins();
   m.traverse(o => { if (o.isMesh) { o.material = skin[o.material.name.split('.')[0]] || skin.metal; o.castShadow = o.receiveShadow = true; } });
   const get = n => m.getObjectByName(n) || new THREE.Group();
   const h = get('head'); h.position.set(0, 0, 0); h.scale.setScalar(1.25); head.add(h);
-  jaw = get('jaw');
+  jaw = h.getObjectByName('jaw') || new THREE.Group();
   const n0 = get('neck0'), n1 = get('neck1');
   for (let i = 0; i < 15; i++) { const s = (i % 4 === 2 ? n1 : n0).clone(); s.position.set(0, 0, 0); beast.add(s); neck.push(s); }
   for (const [x, z, s, r] of [[1.5, -5.6, 1, .5], [-1.7, -7.2, .8, -.4], [.4, -5.2, .65, 0]]) {
@@ -307,7 +319,7 @@ async function loadFoods() {
   await Promise.all(FOODS.map(async ([name, id, size, node], i) => {
     let m = await model(id);
     if (node && m.getObjectByName(node)) { m = m.getObjectByName(node); m.position.set(0, 0, 0); }
-    shadows(m); foods[i] = { name, proto: fit(m, size) };
+    shadows(m); foods[i] = { name, proto: fit(m, size * 1.3) };
   }));
   FOODS.forEach((_, i) => spawnFood(i));
 }
@@ -555,7 +567,7 @@ function update(dt, t) {
     case 'won': headTarget.set(0, -2.5, -3.6); break;
     case 'scare': {
       const f = V(0, 0, -1).applyQuaternion(camera.getWorldQuaternion(new THREE.Quaternion()));
-      headTarget.copy(eye).addScaledVector(f, S.t < .9 ? 1.0 : .85).add(V(Math.sin(t * 53) * .05, -.12 + Math.sin(t * 61) * .04, 0));
+      headTarget.copy(eye).addScaledVector(f, S.t < .9 ? 1.6 : 1.4).add(V(Math.sin(t * 53) * .05, -.28 + Math.sin(t * 61) * .04, 0));
       speed = 11; jawOpen = .95;
       if (S.t > 1.7) { setState('drown'); play('under', { vol: 1.5 }); play('bubbles', { vol: 2 }); play('splash', { vol: 1.5, dur: 3 }); murk.visible = bubbles.visible = true; pulse(.6, 1500); }
     } break;
