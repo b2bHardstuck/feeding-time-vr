@@ -11,7 +11,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'hi
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = 1.3;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.xr.enabled = true;
@@ -20,7 +20,7 @@ renderer.xr.setFoveation(0.6);
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x050706);
-scene.fog = new THREE.FogExp2(0x070a08, 0.075);
+scene.fog = new THREE.FogExp2(0x0c120d, 0.05);
 const camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.05, 60);
 camera.position.set(0, 1.6, 0);
 camera.rotation.order = 'YXZ';
@@ -110,7 +110,7 @@ function play(name, { at, vol = 1, loop = false, rate = 1, dur } = {}) {
 
 // ---------- environment ----------
 const world = new THREE.Group(); scene.add(world);
-const brick = pbr('mossy_brick', [8, 5], { color: 0x8d9486, side: THREE.BackSide, metalness: 0 });
+const brick = pbr('mossy_brick', [8, 5], { color: 0xc4ccba, side: THREE.BackSide, metalness: 0 });
 const vault = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 3.8, 17, 48, 1, true, -Math.PI / 2, Math.PI), brick);
 vault.rotation.x = -Math.PI / 2; vault.position.set(0, -0.2, -5.5); vault.receiveShadow = true; world.add(vault);
 function plane(w, h, mat, pos, rx = 0, ry = 0) {
@@ -163,15 +163,15 @@ const water = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 13.2, 90, 150), waterM
 water.rotation.x = -Math.PI / 2; water.position.set(0, -.2, -7.4); water.receiveShadow = true; world.add(water);
 
 // lights
-scene.add(new THREE.HemisphereLight(0x6f8a7a, 0x1b150e, 0.55));
+scene.add(new THREE.HemisphereLight(0x8fae9a, 0x3a2c1c, 1.3));
 const spot = new THREE.SpotLight(0xd9ffd0, 45, 14, 0.62, 0.7, 1.6);
 spot.position.set(.6, 3.4, -.9); spot.target.position.set(0, .4, -3.4); spot.castShadow = true;
 spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -0.0004; spot.shadow.normalBias = .02; scene.add(spot, spot.target);
 const lamps = [];
 function lamp(pos, color, power, dist) { const l = new THREE.PointLight(color, power, dist, 1.8); l.position.copy(pos); scene.add(l); lamps.push({ l, power }); return l; }
-lamp(V(-.3, 2.6, .5), 0xffb164, 9, 7);
-lamp(V(-2.9, 2.0, -5), 0xff8a3a, 8, 8);
-lamp(V(2.9, 2.0, -9), 0x8fd6b0, 7, 8);
+lamp(V(-.3, 2.6, .5), 0xffb164, 14, 8);
+lamp(V(-2.7, 2.2, -4.5), 0xff8a3a, 30, 10);
+lamp(V(2.7, 2.2, -8), 0x8fd6b0, 28, 11);
 
 // light shafts + drifting dust + drips
 const shaftMat = new THREE.ShaderMaterial({
@@ -224,7 +224,7 @@ function skins() {
   };
 }
 async function loadBeast() {
-  const m = await gltf('models/creature.glb'), skin = skins();
+  const m = await gltf('models/creature.glb?v=4'), skin = skins();
   m.traverse(o => { if (o.isMesh) { o.material = skin[o.material.name.split('.')[0]] || skin.metal; o.castShadow = o.receiveShadow = true; } });
   const get = n => m.getObjectByName(n) || new THREE.Group();
   const h = get('head'); h.position.set(0, 0, 0); h.scale.setScalar(1.25); head.add(h);
