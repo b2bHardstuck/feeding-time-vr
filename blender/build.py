@@ -72,7 +72,7 @@ obj('brow',ell((0,.05,.07),(.33,.3,.23),48,32,keep=up,holes=.34,thick=.016,dent=
 obj('endo_skull',ell((0,-.1,0),(.25,.49,.2),32,20,keep=up,dent=.05),'metal',head)
 obj('palate',ell((0,-.12,-.03),(.26,.5,.05),32,16),'gum',head)
 for s in(-1,1):
-    e=Vector((s*.165,-.27,.19))
+    e=Vector((s*.17,-.33,.225))
     obj('socket',torus(e+Vector((0,-.035,0)),.092,.022,'Y'),'metal',head)
     obj('eyeball%d'%(s+1),ell(e,(.078,.078,.078),24,16),'eye',head)
     obj('pupil%d'%(s+1),ell(e+Vector((0,-.075,0)),(.022,.008,.022),16,10),'pupil',head)
@@ -103,7 +103,7 @@ for s in(-1,1):
     obj('hinge',tube([(s*.22,.1,-.06),(s*.33,.1,-.06)],.07,16),'metal',head,False)
     obj('bolt',ell((s*.34,.1,-.06),(.02,.03,.03),12,8),'wire',head)
 # neck segment: axis +Z, height .2
-for v,(h,sd) in enumerate([(.55,2),(.22,7)]):
+for v,(h,sd) in enumerate([(.75,2),(.35,7)]):
     g=empty('neck%d'%v)
     bm=tube([(0,0,-.085),(0,0,-.03),(0,0,.03),(0,0,.095)],.19,32,.175,cap=False)
     bm.faces.ensure_lookup_table()

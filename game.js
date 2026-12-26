@@ -38,6 +38,7 @@ addEventListener('resize', () => {
 let pending = 0, done = 0;
 const manager = new THREE.LoadingManager();
 manager.onProgress = (_, a, b) => { $('load').textContent = `Loading ${a}/${b}`; };
+manager.setURLModifier(u => u.replace(/Models\/gltf\/1k\/([^/]+)\/textures\//, 'Models/jpg/1k/$1/'));
 const texLoader = new THREE.TextureLoader(manager);
 const gltfLoader = new GLTFLoader(manager);
 const PH = 'https://dl.polyhaven.org/file/ph-assets/';
@@ -110,7 +111,7 @@ function play(name, { at, vol = 1, loop = false, rate = 1, dur } = {}) {
 // ---------- environment ----------
 const world = new THREE.Group(); scene.add(world);
 const brick = pbr('mossy_brick', [8, 5], { color: 0x8d9486, side: THREE.BackSide, metalness: 0 });
-const vault = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 3.8, 17, 48, 1, true, Math.PI / 2, Math.PI), brick);
+const vault = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 3.8, 17, 48, 1, true, -Math.PI / 2, Math.PI), brick);
 vault.rotation.x = -Math.PI / 2; vault.position.set(0, -0.2, -5.5); vault.receiveShadow = true; world.add(vault);
 function plane(w, h, mat, pos, rx = 0, ry = 0) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.copy(pos); m.rotation.set(rx, ry, 0); m.receiveShadow = true; world.add(m); return m;
@@ -254,7 +255,7 @@ function poseBeast(t, dt, speed) {
     tmpB.set(1, 0, 0); const side = tmpB.addScaledVector(tmpA, -tmpA.x).normalize();
     basis.makeBasis(side, tmpA, V().crossVectors(side, tmpA));
     s.quaternion.setFromRotationMatrix(basis);
-    s.scale.setScalar(1.45 - k * .6); s.scale.y = 1.35;
+    s.scale.setScalar(1.75 - k * .7); s.scale.y = 1.35;
   }
   talking = Math.max(0, talking - dt);
   const chatter = talking > 0 ? .12 + Math.abs(Math.sin(t * 11) * Math.sin(t * 3.7)) * .4 : .06 + Math.sin(t * 1.7) * .04;
