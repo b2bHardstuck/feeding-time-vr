@@ -286,6 +286,7 @@ async function place(id, x, y, z, ry = 0, s = 1) { const m = await model(id); m.
 
 const foods = [];
 function spawnFood(i) {
+  if (interact.some(o => o.userData.food === i && o.userData.inSlot)) return;
   const f = foods[i].proto.clone(true);
   f.userData = { food: i, h: foods[i].proto.userData.h, inSlot: true };
   const [x, y] = SLOTS[i]; f.position.set(x, y + .008, -.02); fridge.add(f);
@@ -601,7 +602,7 @@ function bakeEnvironment() {
 }
 async function boot() {
   drawScreen('CISTERN 9', ['Night shift.'], 'Stand by...');
-  await Promise.all([loadBeast(), loadFridge(), loadRoom(), loadFoods().catch(e => console.error(e))]);
+  await Promise.all([loadBeast(), loadFridge().then(loadFoods).catch(e => console.error(e)), loadRoom()]);
   await new Promise(r => { const done = () => r(); if (manager.itemsLoaded >= manager.itemsTotal) done(); else manager.onLoad = done; });
   bakeEnvironment();
   renderer.setAnimationLoop(frame);
