@@ -5,3 +5,4 @@
 23:02 Headless playthrough passed (3 feedings, win, jumpscare, drown). Fixed a load-order bug. Now checking visuals
 23:14 Visual pass: grimier cracked shell, glowing eyes, working jaw, bigger food
 23:30 Passed emulated Quest 3 session; draw calls cut from ~660 to ~145
+23:34 Final: black glass eyes with glowing pupils. Game is live

@@ -242,8 +242,8 @@ function skins() {
     shell, metal: pbr('rusty_metal_02', 1, { color: 0x9a9590, side: THREE.DoubleSide }),
     tooth: std({ color: 0x9c8b58, roughness: .38, normalMap: grime }),
     gum: std({ color: 0x3a0b08, roughness: .22, normalMap: grime, side: THREE.DoubleSide }),
-    eye: std({ color: 0x8d8866, roughness: .04, emissive: 0x141004 }),
-    pupil: std({ color: 0x000000, emissive: 0xff1400, emissiveIntensity: 1.8 }),
+    eye: std({ color: 0x0d0c08, roughness: .03, emissive: 0x000000 }),
+    pupil: std({ color: 0x000000, emissive: 0xffc070, emissiveIntensity: 2.6 }),
     wire: std({ color: 0x14100e, roughness: .4 }),
   };
 }
